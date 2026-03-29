@@ -27,12 +27,34 @@ def get_pies():
         print("Status code:", response.status_code)
         print("Raw response:", response.text)
         return response.json()
-
     except httpx.RequestError as e:
         print(f"Request failed: {e}")
     except httpx.HTTPStatusError as e:
         print(f"HTTP error: {e.response.status_code} - {e.response.text}")
+    return None
 
+def get_pie(pie_id:int):
+    try:
+        response = httpx.get(f"{BASE_URL}/equity/pies/{pie_id}", headers=make_auth_header(), timeout=10.0)
+        print("Status code:", response.status_code)
+        print("Raw response:", response.text)
+        return response.json()
+    except httpx.RequestError as e:
+        print(f"Request failed: {e}")
+    except httpx.HTTPStatusError as e:
+        print(f"HTTP error: {e.response.status_code} - {e.response.text}")
+    return None
+
+def update_pie(pie_id:int, data:dict):
+    try:
+        response = httpx.get(f"{BASE_URL}/equity/pies/{pie_id}", headers=make_auth_header(), json=data)
+        print("Status code:", response.status_code)
+        print("Raw response:", response.text)
+        return response.json()
+    except httpx.RequestError as e:
+        print(f"Request failed: {e}")
+    except httpx.HTTPStatusError as e:
+        print(f"HTTP error: {e.response.status_code} - {e.response.text}")
     return None
 
 if __name__ == "__main__":
