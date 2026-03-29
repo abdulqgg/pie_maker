@@ -24,8 +24,11 @@ def make_auth_header():
 def get_pies():
     try:
         response = httpx.get(f"{BASE_URL}/equity/pies", headers=make_auth_header(), timeout=10.0)
-        print("Status code:", response.status_code)
-        print("Raw response:", response.text)
+
+        if response.status_code == 429:
+            raise Exception("T212 rate limit hit — wait a moment and try again")
+    
+        response.raise_for_status()  # raises an error for any other bad status
         return response.json()
     except httpx.RequestError as e:
         print(f"Request failed: {e}")
@@ -45,17 +48,16 @@ def get_pie(pie_id:int):
         print(f"HTTP error: {e.response.status_code} - {e.response.text}")
     return None
 
-def update_pie(pie_id:int, data:dict):
-    try:
-        response = httpx.get(f"{BASE_URL}/equity/pies/{pie_id}", headers=make_auth_header(), json=data)
-        print("Status code:", response.status_code)
-        print("Raw response:", response.text)
-        return response.json()
-    except httpx.RequestError as e:
-        print(f"Request failed: {e}")
-    except httpx.HTTPStatusError as e:
-        print(f"HTTP error: {e.response.status_code} - {e.response.text}")
-    return None
+def update_pie(pie_id: int, data: dict):
+    print("Sending to T212:", data)  # add this
+    response = httpx.post(
+        f"{BASE_URL}/equity/pies/{pie_id}",
+        headers=make_auth_header(),
+        json=data
+    )
+    print("Status code:", response.status_code)
+    print("Raw response:", response.text)
+    return response.json()
 
 if __name__ == "__main__":
     pies = get_pies()

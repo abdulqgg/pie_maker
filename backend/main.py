@@ -38,23 +38,25 @@ def get_single_pie(pie_id: int):
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/pies/{pie_id}")
-def update_single_pie(pie_id: int, body:UpdatePieRequest):
+def update_single_pie(pie_id: int, body: UpdatePieRequest):
     try:
         total_weight = sum(i.weight for i in body.instruments)
-        if round(total_weight, 2) != 100.0:
+        if round(total_weight, 2) != 1.0:
             raise HTTPException(
                 status_code=400,
-                detail=f"Weights must add up to 100%. Currently: {total_weight}%"
+                detail=f"Weights must add up to 100%. Currently: {round(total_weight * 100, 2)}%"
             )
-
         data = {
-            "name": body.name,
-            "instruments": [
-                {"ticker": i.ticker, "weight": i.weight}
+            "name": body.name.strip() + ' ' if not body.name.endswith(' ') else body.name.strip(),
+            "instrumentShares": {
+                i.ticker: i.weight
                 for i in body.instruments
-            ]
+            },
+            "dividendCashAction": "REINVEST"
         }
-        result = update_pie(pie_id, data)
-        return result
+        return update_pie(pie_id, data)
+    except HTTPException:
+        raise
     except Exception as e:
+        print("ERROR:", e)  # add this
         raise HTTPException(status_code=500, detail=str(e))
