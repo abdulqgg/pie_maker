@@ -1,20 +1,38 @@
-#Setup
+# Pie Maker
 
-###backend/ setup:
+## Backend setup
 
-    cd backend
-    python -m venv .venv
-    .venv\Scripts\activate  ---MAC-->  source .venv/bin/activate
-    pip install -r requirements.txt
+```bash
+cd backend
+python -m venv .venv
 
-    Update .env with Trading212 key and secret
+# Windows
+.venv\Scripts\activate
 
-    Run server
-    uvicorn main:app --reload
+# macOS / Linux
+source .venv/bin/activate
 
-###frontend/ setup:
+pip install -r requirements.txt
+```
 
-    cd frontend
-    npm install
-    npm run dev
+Create a `.env` file in `backend/`
 
+Run the backend:
+
+```bash
+uvicorn main:app --reload
+```
+
+The backend runs on `http://localhost:8000`.
+
+## Frontend setup
+
+Use Node `20` for the frontend.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend runs on `http://localhost:5173`.
