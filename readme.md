@@ -1,5 +1,9 @@
 # Pie Maker
 
+## Demo screenshot
+
+![Pie Maker demo](frontend/dummy-pie-screenshot.png)
+
 ## Backend setup
 
 ```bash
