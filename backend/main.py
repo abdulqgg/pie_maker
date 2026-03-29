@@ -2,8 +2,16 @@ from fastapi import FastAPI, HTTPException
 from t212_client import get_pies, get_pie, update_pie
 from pydantic import BaseModel
 from typing import List
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class Instrument(BaseModel):
     ticker: str
@@ -32,6 +40,13 @@ def get_single_pie(pie_id: int):
 @app.post("/pies/{pie_id}")
 def update_single_pie(pie_id: int, body:UpdatePieRequest):
     try:
+        total_weight = sum(i.weight for i in body.instruments)
+        if round(total_weight, 2) != 100.0:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Weights must add up to 100%. Currently: {total_weight}%"
+            )
+
         data = {
             "name": body.name,
             "instruments": [
